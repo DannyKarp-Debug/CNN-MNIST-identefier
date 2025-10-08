@@ -16,8 +16,10 @@ model.eval()
 
 test_dataset = datasets.MNIST(root=PROJECT_DIR / 'data', train=False, transform=transforms.ToTensor())
 
-img = test_dataset[15][0].resize_(1, 1, 28, 28)
-label = test_dataset[15][1]
+number = 3
+
+img = test_dataset[number][0].resize_(1, 1, 28, 28)
+label = test_dataset[number][1]
 
 output = model(img)
 _, predicted = torch.max(output.data, 1)
