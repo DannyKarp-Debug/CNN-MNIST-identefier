@@ -7,7 +7,7 @@ from model import CNN
 
 from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parent
-print(PROJECT_DIR) # = C:\Users\riko6\Desktop\NN course\NN\MNIST-NN
+# print(PROJECT_DIR) # = C:\Users\riko6\Desktop\NN course\NN\MNIST-NN
 
 
 mean_grayscale = 0.1307
@@ -47,10 +47,11 @@ device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 model = CNN().to(device)
 
 loss_function = nn.CrossEntropyLoss()
-optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.001, weight_decay=1e-4)  # Much lower learning rate + weight decay
+scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=7, gamma=0.5)  # Reduce LR every 7 epochs
 
-# traning the model
-num_epochs = 10
+# training the model
+num_epochs = 15  # Increased epochs since we have lower learning rate
 train_loss = []
 train_accuracy = []
 test_loss = []
@@ -109,6 +110,8 @@ for epoch in range(num_epochs):
           f'Train Accuracy: {train_accuracy[-1]:.2f}%, '
           f'Test Loss: {test_loss[-1]:.4f}, '
           f'Test Accuracy: {test_accuracy[-1]:.2f}%')
+    
+    scheduler.step()  # Update learning rate
     
 torch.save(model.state_dict(), PROJECT_DIR / 'model.pth')
 

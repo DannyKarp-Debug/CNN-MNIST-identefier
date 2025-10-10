@@ -20,8 +20,11 @@ class CNN(nn.Module):
         self.batchnorm2 = nn.BatchNorm2d(32)
         # flattening the 32 feature maps: 7 * 7 * 32 = 1568
         self.fc1 = nn.Linear(32 * 7 * 7, 600)
-        self.dropout = nn.Dropout(p=0.5)
+        self.dropout = nn.Dropout(p=0.3)  # Reduced dropout
         self.fc2 = nn.Linear(600, 10)
+        
+        # Initialize weights properly
+        self._initialize_weights()
 
     def forward(self, x):
         # CNN layers
@@ -41,3 +44,16 @@ class CNN(nn.Module):
         out = self.dropout(out)
         out = self.fc2(out)
         return out
+    
+    def _initialize_weights(self):
+        for m in self.modules():
+            if isinstance(m, nn.Conv2d):
+                nn.init.kaiming_normal_(m.weight, mode='fan_out', nonlinearity='relu')
+                if m.bias is not None:
+                    nn.init.constant_(m.bias, 0)
+            elif isinstance(m, nn.BatchNorm2d):
+                nn.init.constant_(m.weight, 1)
+                nn.init.constant_(m.bias, 0)
+            elif isinstance(m, nn.Linear):
+                nn.init.normal_(m.weight, 0, 0.01)
+                nn.init.constant_(m.bias, 0)
